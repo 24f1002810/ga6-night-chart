@@ -1,0 +1,23 @@
+name: watch-ga6-chart
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Poll GA6 every 30s and complete the chart task when it opens
+        env:
+          GA6_QUERY: ${{ secrets.GA6_QUERY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          POLL_SECONDS: "540"
+        run: python watch.py
